@@ -100,6 +100,8 @@ details.more summary{cursor:pointer;color:var(--em);font-weight:600;font-size:14
 .dlg.on{display:flex}.dlg .card{max-width:420px;width:100%}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--sub);margin-top:6px}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.rodape{margin-top:22px;padding:12px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+.conf{display:grid;gap:4px;font-size:13px;color:var(--sub);margin-top:-6px}.conf b{color:var(--ink)}
 [hidden]{display:none!important}
 @media print{header,nav,.np,#tab-calc,#tab-hist,.ref{display:none!important}#tab-os{display:block!important}body{background:#fff;color:#000}.card{border:0;padding:0}main{padding:0}}
 </style>
@@ -172,6 +174,7 @@ details.more summary{cursor:pointer;color:var(--em);font-weight:600;font-size:14
  <div class="stack">
   <div id="alertas" class="stack" style="gap:8px" aria-live="polite"></div>
   <div class="kpis" id="kpis"></div>
+  <div class="conf" id="conf"></div>
   <section class="card">
    <h2>Simulação: CE na linha pelo tempo de injeção</h2>
    <p class="hint" style="margin:-6px 0 8px">Mesma dose e mesmo volume de calda. Injetar em menos tempo concentra os sais e eleva a CE.</p>
@@ -218,6 +221,7 @@ details.more summary{cursor:pointer;color:var(--em);font-weight:600;font-size:14
   <p id="osCe" style="margin:12px 0 6px"></p>
   <p style="margin:0;font-size:14px"><b>Instrução ao operador:</b> encher o tanque até a metade com água, dissolver os adubos aos poucos sob agitação e completar até o volume final antes de começar a injeção. Manter a agitação durante a aplicação (Vidal, p. 175).</p>
   <div id="osConf" style="margin-top:12px"></div>
+  <p style="margin:14px 0 0;font-size:12.5px;color:var(--sub)">Referência das contas: Vidal P., I. Fertirrigación: desde la teoría a la práctica. Universidad de Concepción, Chile, 2019.</p>
   <p style="margin-top:22px;font-size:14px">Conferido por: ____________________ &nbsp; Executado por: ____________________ &nbsp; Início: ______</p>
   <p class="st np" id="st2"></p>
  </div>
@@ -236,6 +240,7 @@ details.more summary{cursor:pointer;color:var(--em);font-weight:600;font-size:14
   </section>
  </div>
 </section>
+<footer class="rodape"><b>Referência das contas:</b> Vidal P., I. Fertirrigación: desde la teoría a la práctica. Universidad de Concepción, Chile, 2019. As páginas e quadros aparecem ao lado de cada número. O limite de CE do coqueiro não vem do livro.</footer>
 </main>
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="card"><p id="dlgTxt" style="margin:0 0 14px"></p><div class="btns" style="justify-content:flex-end"><button class="l" id="dlgNao">Cancelar</button><button class="b" id="dlgSim" style="background:var(--red);color:#fff">Apagar</button></div></div></div>
@@ -428,7 +433,7 @@ function calc(){
  $('limNota').textContent=cu&&cu.livro?`Limite de ${cu.nome.toLowerCase()}: CE umbral da água no Cuadro 5.5 (Vidal, p. 113). Pode ajustar.`:(st.cultura==='coqueiro'?'O coqueiro não está no livro. O 2,8 dS/m é o valor usado no protótipo, sem fonte no livro; ajuste se tiver outra referência.':'Informe o limite de CE que você adota para esta cultura.');
  $('pDose').hidden=S.modo==='ce';$('pCe').hidden=S.modo!=='ce';
  $('vSug').textContent=R.vSug>0?fmt(R.vSug,0)+' L':'–';
- $('vSugN').textContent=R.massa>0?(R.doisTanques?R.tanques.map(t=>'tanque '+t.k+': mín. '+fmt(t.vMin,0)+' L').join(' · ')+' · ':'')+'máx. 200 kg de sais por 1.000 L e limite de cada adubo':'';
+ $('vSugN').textContent=R.massa>0?(R.doisTanques?R.tanques.map(t=>'tanque '+t.k+': mín. '+fmt(t.vMin,0)+' L').join(' · ')+' · ':'')+'máx. 200 kg de sais por 1.000 L e limite de cada adubo (Vidal, p. 174 e Cuadro 4.2)':'';
  $('tInjL').textContent=fmt(R.tInj,0)+' min';
  const tr=$('tR');tr.max=Math.max(10,st.T||150);tr.value=Math.min(+tr.max,Math.round(R.tInj));
  $('injHint').textContent=R.janela>0?`Janela para injetar: ${fmt(R.janela,0)} min (irrigação − pressurização − lavagem mínima). Para usar a janela toda: ${fmt(R.qJanela,0)} L/h com este volume.`:'Sem janela: a irrigação não cobre pressurização e lavagem.';
@@ -442,8 +447,8 @@ function calc(){
  const lim=R.lim,ceC=lim!=null&&R.ceLinha>lim?'bad':'ok',lavC=R.lav<R.lavMin?'bad':'';
  $('kpis').innerHTML=[
   ['Vazão do setor',fmt(R.Qs,0)+' L/h',R.area?`~${fmt(R.area,2)} ha (${fmt(R.plha,0)} pl/ha)`:'informe o espaçamento',''],
-  ['CE final na saída',fmt(R.ceLinha,2)+' dS/m',`+${fmt(R.ceInc,2)} dS/m na injeção`+(lim!=null?` · limite ${fmt(lim,1)}`:''),ceC],
-  ['Tempo de lavagem',fmt(R.lav,0)+' min','mínimo '+fmt(R.lavMin,0)+' min',lavC],
+  ['CE final na saída',fmt(R.ceLinha,2)+' dS/m',`+${fmt(R.ceInc,2)} dS/m · Vidal, Cuadro 4.6`+(lim!=null?` · limite ${fmt(lim,1)}`:''),ceC],
+  ['Tempo de lavagem',fmt(R.lav,0)+' min','mínimo '+fmt(R.lavMin,0)+' min · Vidal, p. 175',lavC],
   ['Massa de adubo',fmt(R.massa,1)+' kg',fmt(R.cLinha,2)+' g/L na linha','']
  ].map(([l,v,s,c])=>`<div class="kpi"><span>${esc(l)}</span><strong class="${c}">${esc(v)}</strong><span>${esc(s)}</span></div>`).join('');
  /* nutrientes */
@@ -451,6 +456,13 @@ function calc(){
  if(R.ap.MgO>0)nlist.push(['MgO','Magnésio (MgO)']);if(R.ap.S>0)nlist.push(['S','Enxofre (S)']);
  $('nuts').innerHTML=nlist.map(([k,n])=>`<div class="nut"><span>${n}</span><b>${fmt(R.ap[k],2)} kg</b><small>${R.area?fmt(R.ap[k]/R.area,1)+' kg/ha · ':''}${st.plantas>0?fmt(R.ap[k]*1000/st.plantas,0)+' g/planta':''}</small></div>`).join('');
  $('custoL').textContent=R.custo>0?`Custo dos adubos: R$ ${fmt(R.custo,2)}${R.area?` (R$ ${fmt(R.custo/R.area,2)}/ha)`:''}${st.plantas>0?` · R$ ${fmt(R.custo/st.plantas,3)} por planta`:''}`:'Informe o preço por kg dos adubos para ver o custo.';
+ const lc=CULT.find(c=>c.id===st.cultura);
+ $('conf').innerHTML=R.massa>0?[
+  `Volume mínimo de calda: <b>${esc(fmt(R.vSug,0))} L</b> (Vidal, p. 174 e Cuadro 4.2)`,
+  `Cloreto na linha durante a injeção: <b>${esc(fmt(R.clLinha,0))} mg/L</b>; acima de 140 mg/L os problemas crescem (Vidal, p. 114)`,
+  `Diluição: <b>1:${esc(fmt(R.dil,0))}</b>; o usual é 1:200 a 1:500 (Vidal, p. 174)`,
+  `Limite de CE: <b>${esc(fmt(R.lim,1))} dS/m</b> `+(lc&&lc.livro?'(Vidal, Cuadro 5.5)':'(não vem do livro'+(st.cultura==='coqueiro'?': valor do protótipo, o coqueiro não está no livro':'')+')')
+ ].map(x=>`<span>${x}</span>`).join(''):'';
  grafico();os();
 }
 
@@ -484,7 +496,8 @@ function os(){
  $('osSteps').innerHTML=[['1. Pressurização (só água)',fmt(st.press,0)+' min',''],['2. Injeção da calda',fmt(R.tInj,0)+' min a '+fmt(R.q,0)+' L/h'+(R.doisTanques?' (tanque A, depois B)':''),'inj'],['3. Lavagem da rede (só água)',fmt(Math.max(0,R.lav),0)+' min'+(R.lav<R.lavMin?' (abaixo do mínimo de '+fmt(R.lavMin,0)+')':''),'']].map(([a,b,c])=>`<div class="step ${c}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
  $('osTq').textContent=`Preparo da calda no tanque (${fmt(R.V,0)} L)`;
  $('osTab').innerHTML=`<tr><th>Fertilizante</th>${R.doisTanques?'<th>Tanque</th>':''}<th class="n">Quantidade</th><th class="n">Máx. por 1.000 L</th></tr>`+R.efetivos.map(f=>`<tr><td>${esc(nomeRow(f))}</td>${R.doisTanques?`<td>${f._t} (${fmt(R.tanques.find(t=>t.k===f._t).V,0)} L)</td>`:''}<td class="n">${fmt(f.kg,2)} kg</td><td class="n">${f.max?fmt(f.max,0)+' kg':'–'}</td></tr>`).join('');
- $('osCe').innerHTML=`CE prevista na saída: <b>${esc(fmt(R.ceLinha,2))} dS/m</b>${R.lim!=null?` (limite adotado: ${esc(fmt(R.lim,1))} dS/m)`:''}. Nutrientes: N ${esc(fmt(R.ap.N,1))} kg, P₂O₅ ${esc(fmt(R.ap.P2O5,1))} kg, K₂O ${esc(fmt(R.ap.K2O,1))} kg, Ca ${esc(fmt(R.ap.Ca,1))} kg.`;
+ const lcu=CULT.find(c=>c.id===st.cultura),limRef=lcu&&lcu.livro?'Vidal, Cuadro 5.5':'não vem do livro';
+ $('osCe').innerHTML=`CE prevista na saída: <b>${esc(fmt(R.ceLinha,2))} dS/m</b> (Vidal, Cuadro 4.6)${R.lim!=null?`; limite adotado: ${esc(fmt(R.lim,1))} dS/m (${limRef})`:''}. Volume mínimo de calda: ${esc(fmt(R.vSug,0))} L (Vidal, p. 174). Cloreto na linha: ${esc(fmt(R.clLinha,0))} mg/L (limite de 140, Vidal, p. 114). Nutrientes: N ${esc(fmt(R.ap.N,1))} kg, P₂O₅ ${esc(fmt(R.ap.P2O5,1))} kg, K₂O ${esc(fmt(R.ap.K2O,1))} kg, Ca ${esc(fmt(R.ap.Ca,1))} kg.`;
  const crit=R.al.filter(a=>a.nv==='e'||a.nv==='a');
  $('osConf').innerHTML=crit.length?'<b>Conferir antes de aplicar:</b><ul style="margin:4px 0 0;padding-left:20px">'+crit.map(a=>`<li>${esc(a.t)}</li>`).join('')+'</ul>':'';
 }
@@ -492,10 +505,11 @@ function osTexto(){
  const st=S.setor,L=['ORDEM DE SERVIÇO · FERTIRRIGAÇÃO',`Cultura: ${cultNome()} | Setor: ${st.nome||'-'} (${fmt(st.plantas,0)} plantas) | Data: ${hoje()}`,'',
  `1. Pressurização (só água): ${fmt(st.press,0)} min`,`2. Injeção da calda: ${fmt(R.tInj,0)} min a ${fmt(R.q,0)} L/h${R.doisTanques?' (tanque A, depois B)':''}`,`3. Lavagem da rede (só água): ${fmt(Math.max(0,R.lav),0)} min`,'',`PREPARO DA CALDA (${fmt(R.V,0)} L)`];
  R.efetivos.forEach(f=>L.push(`- ${nomeRow(f)}: ${fmt(f.kg,2)} kg${R.doisTanques?' (tanque '+f._t+')':''}`));
- L.push('',`CE prevista na saída: ${fmt(R.ceLinha,2)} dS/m${R.lim!=null?' (limite '+fmt(R.lim,1)+')':''}`,`Nutrientes: N ${fmt(R.ap.N,1)} kg | P2O5 ${fmt(R.ap.P2O5,1)} kg | K2O ${fmt(R.ap.K2O,1)} kg | Ca ${fmt(R.ap.Ca,1)} kg`,'',
+ const lcu=CULT.find(c=>c.id===st.cultura);
+ L.push('',`CE prevista na saída: ${fmt(R.ceLinha,2)} dS/m (Vidal, Cuadro 4.6)${R.lim!=null?'; limite '+fmt(R.lim,1)+' ('+(lcu&&lcu.livro?'Vidal, Cuadro 5.5':'não vem do livro')+')':''}`,`Volume mínimo de calda: ${fmt(R.vSug,0)} L (Vidal, p. 174) | Cloreto na linha: ${fmt(R.clLinha,0)} mg/L (limite 140, Vidal, p. 114)`,`Nutrientes: N ${fmt(R.ap.N,1)} kg | P2O5 ${fmt(R.ap.P2O5,1)} kg | K2O ${fmt(R.ap.K2O,1)} kg | Ca ${fmt(R.ap.Ca,1)} kg`,'',
  'Encher o tanque até a metade, dissolver os adubos sob agitação e completar até o volume final. Manter a agitação durante a aplicação.');
  const crit=R.al.filter(a=>a.nv==='e'||a.nv==='a');if(crit.length){L.push('','CONFERIR ANTES DE APLICAR');crit.forEach(a=>L.push('- '+a.t))}
- L.push('','Cálculo de referência (Vidal, 2019). Conferido por: __________  Executado por: __________');return L;
+ L.push('','Referência das contas: Vidal P., I. Fertirrigación: desde la teoría a la práctica. Universidad de Concepción, Chile, 2019.','Conferido por: __________  Executado por: __________');return L;
 }
 const msg=(id,t)=>{$(id).textContent=t};
 async function copiar(t,id,ok){try{await navigator.clipboard.writeText(t);msg(id,ok)}catch(e){msg(id,'Não consegui copiar daqui.')}}
