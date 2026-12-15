@@ -112,7 +112,7 @@ svg text{fill:var(--sub);font-size:11px;font-family:inherit}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12.5px;color:var(--sub);font-weight:600;background:var(--fill)}
-td.n,th.n{text-align:right}
+td.n,th.n{text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .st{font-size:13px;color:var(--sub);min-height:1.3em;margin-top:6px}
@@ -145,7 +145,7 @@ details.more summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:1
 .nota{font-size:14px;margin:10px 0 0;max-width:80ch}
 .osconf{margin-top:14px;border-left:3px solid var(--amb);background:var(--amb-bg);padding:10px 12px;font-size:13.5px;border-radius:0 6px 6px 0}
 .osconf ul{margin:4px 0 0;padding-left:20px}
-.ass{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;margin-top:34px}
+.ass{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 28px;margin-top:48px}
 .ass div{border-top:1px solid var(--ink);padding-top:6px;font-size:12.5px;color:var(--sub)}
 .doc-ref{margin:26px 0 0;font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:10px}
 @media(max-width:600px){
@@ -156,6 +156,7 @@ details.more summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:1
  .g6{grid-template-columns:repeat(3,minmax(0,1fr))}
  .kpi{padding:12px}.kpi strong{font-size:21px}
  .ttl .seg{width:100%!important}
+ .doc-n{text-align:left;flex-basis:100%}.doc-n b{display:inline;margin-left:6px}.doc-n span{margin-left:10px}
 }
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){button,input,select{transition:border-color .15s,background-color .15s,color .15s}}
