@@ -4,122 +4,181 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calculadora de fertirrigação</title>
-<meta name="theme-color" content="#065f46">
+<meta name="theme-color" content="#1d4f5c">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fertirrigação">
 <meta name="claude:search" content="Calculadora e simulador de fertirrigação para coqueiro e outras culturas: dimensiona o volume de calda e a taxa e o tempo de injeção, calcula a CE na linha por dose ou por CE alvo, separa tanques por compatibilidade, gera ordem de serviço e guarda histórico com o acumulado de N, P2O5, K2O e Ca. Contas pelo livro Fertirrigación de Vidal (2019).">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f1f5f9,#0b1220);--card:light-dark(#fff,#111a2b);--ink:light-dark(#1e293b,#e2e8f0);--sub:light-dark(#64748b,#94a3b8);--line:light-dark(#e2e8f0,#26324a);--fill:light-dark(#f8fafc,#0f1727);
---em:light-dark(#047857,#34d399);--em-d:#065f46;--em-bg:light-dark(#ecfdf5,#0c2a22);--em-b:light-dark(#a7f3d0,#14533f);
---bl:light-dark(#1d4ed8,#7aa7ff);--bl-bg:light-dark(#eff6ff,#0f1d3a);--bl-b:light-dark(#bfdbfe,#25407a);
---red:light-dark(#b91c1c,#f87171);--red-bg:light-dark(#fef2f2,#2a1114);--red-b:light-dark(#fca5a5,#6b2228);
---amb:light-dark(#92400e,#fbbf24);--amb-bg:light-dark(#fffbeb,#2a210c);--amb-b:light-dark(#fcd34d,#6b5414);
---inf-bg:light-dark(#f1f5f9,#16213a)}
+--marca:#1d4f5c;--marca-tx:#ffffff;
+--bg:light-dark(#eceff0,#0d1316);--card:light-dark(#ffffff,#141c20);--ink:light-dark(#18252b,#e2e8ea);--sub:light-dark(#5b6a71,#93a3aa);--line:light-dark(#d6dde0,#26333a);--fill:light-dark(#f5f7f7,#10171a);
+--em:light-dark(#1d4f5c,#7cbccb);--em-d:var(--marca);--em-bg:light-dark(#e6eff1,#13272d);--em-b:light-dark(#b7cfd5,#2b4c55);
+--ok:light-dark(#2d6a4f,#7cc8a1);--ok-bg:light-dark(#eaf3ee,#11241b);--ok-b:light-dark(#b5d3c2,#24533c);
+--bl:light-dark(#2b4f7a,#9bb8dc);--bl-bg:light-dark(#edf2f8,#141e2b);--bl-b:light-dark(#c2d1e3,#2c3f58);
+--red:light-dark(#a3262a,#f19a96);--red-bg:light-dark(#fbefee,#2a1516);--red-b:light-dark(#e7b6b3,#5e2a2b);
+--amb:light-dark(#7d5200,#e9c06a);--amb-bg:light-dark(#fbf4e6,#261e0e);--amb-b:light-dark(#e3cd9b,#5a4719);
+--inf-bg:light-dark(#f2f5f6,#151e22);--r:8px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-header{background:var(--em-d);color:#fff}
-.hd{max-width:1200px;margin:0 auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
-.hd h1{margin:0;font-size:19px;letter-spacing:-.01em}
-.hd p{margin:2px 0 0;font-size:12px;color:#a7f3d0}
-nav{display:flex;gap:4px;background:#0003;padding:4px;border-radius:10px;overflow-x:auto;max-width:100%}
-nav button{border:0;background:transparent;color:#ecfdf5;font:inherit;font-size:14px;padding:8px 12px;border-radius:7px;min-height:40px;cursor:pointer;white-space:nowrap}
-nav button[aria-selected=true]{background:#059669;font-weight:600}
-main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
-.ref{font-size:12.5px;color:var(--sub);margin:0 0 14px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px}
-.cols{display:grid;gap:18px}
-@media(min-width:1000px){.cols{grid-template-columns:5fr 7fr;align-items:start}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.num,input,td.n,.kpi strong,.nut b,.box strong{font-variant-numeric:tabular-nums}
+/* topo */
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.hd{max-width:1200px;margin:0 auto;padding:14px 20px 0;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between}
+.id{display:flex;align-items:center;gap:12px}
+.marca{width:36px;height:36px;border-radius:7px;background:var(--marca);display:grid;place-items:center;flex:none}
+.marca svg{width:20px;height:20px}
+.marca img{width:100%;height:100%;object-fit:contain;border-radius:7px}
+.hd h1{margin:0;font-size:17px;font-weight:650;letter-spacing:-.005em;line-height:1.2}
+.hd h1 small{display:block;font-size:12.5px;font-weight:400;color:var(--sub);letter-spacing:0;margin-top:2px}
+.hd .base{font-size:12.5px;color:var(--sub);text-align:right}
+nav{flex-basis:100%;display:flex;gap:2px;overflow-x:auto;margin-top:6px}
+nav button{flex:0 0 auto;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--sub);font:inherit;font-size:14.5px;padding:10px 12px 11px;min-height:44px;cursor:pointer;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--marca);font-weight:600}
+@media(prefers-color-scheme:dark){nav button[aria-selected=true]{border-bottom-color:var(--em)}}
+main{max-width:1200px;margin:0 auto;padding:20px 20px 60px}
+.ref{font-size:13px;color:var(--sub);margin:0 0 18px;max-width:80ch}
+.ref b{color:var(--ink);font-weight:600}
+.cols{display:grid;gap:20px}
+@media(min-width:1000px){.cols{grid-template-columns:5fr 7fr;align-items:start}.cols>.stack:last-child{position:sticky;top:12px}}
 .stack{display:grid;gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.card h2{margin:0 0 12px;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--em)}
-.ttl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.card h2{margin:0 0 14px;font-size:15px;font-weight:650;color:var(--ink);display:flex;align-items:center;gap:10px}
+.card h2 .n{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--em);color:var(--em);font-size:12.5px;font-weight:700;display:inline-grid;place-items:center;flex:none}
+.card h2 .x2{font-weight:400;color:var(--sub);font-size:13px}
+.ttl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 .ttl h2{margin:0}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
-.fl label,.lbl{display:block;font-size:12.5px;color:var(--sub);margin-bottom:4px}
-input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;min-height:42px;font-weight:600}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--em);outline-offset:1px}
-select{font-weight:500}
-.hint{font-size:12px;color:var(--sub);margin-top:4px}
-.seg{display:flex;background:var(--fill);border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px}
-.seg button{flex:1;border:0;background:transparent;font:inherit;font-size:13.5px;color:var(--ink);border-radius:6px;min-height:34px;cursor:pointer;padding:0 8px}
-.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 2px #0002;font-weight:600;color:var(--em)}
-button.b{font:inherit;font-size:14px;border:0;border-radius:9px;min-height:42px;padding:0 14px;cursor:pointer;background:var(--em);color:#fff;font-weight:600}
-@media(prefers-color-scheme:dark){button.b{color:#022c22}}
-button.l{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;min-height:42px;padding:0 14px;cursor:pointer;background:var(--card);color:var(--ink)}
-button.dash{width:100%;border:2px dashed var(--line);background:transparent;color:var(--sub);font:inherit;font-size:13.5px;font-weight:600;border-radius:10px;min-height:42px;cursor:pointer}
-.box{border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.fl label,.lbl{display:block;font-size:13px;color:var(--sub);margin-bottom:5px}
+.in{position:relative}
+.in input{padding-right:var(--pr,46px)}
+.in .u{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12.5px;color:var(--sub);pointer-events:none}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-height:42px;font-weight:550}
+input:hover,select:hover{border-color:light-dark(#b6c2c6,#3a4a52)}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--em);outline-offset:1px}
+select{font-weight:450}
+.hint{font-size:12.5px;color:var(--sub);margin:6px 0 0;max-width:80ch}
+.seg{display:flex;background:var(--fill);border:1px solid var(--line);border-radius:6px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;font:inherit;font-size:13.5px;color:var(--sub);border-radius:4px;min-height:34px;cursor:pointer;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 0 0 1px var(--line);font-weight:600;color:var(--ink)}
+button.b{font:inherit;font-size:14px;border:1px solid var(--marca);border-radius:6px;min-height:42px;padding:0 16px;cursor:pointer;background:var(--marca);color:var(--marca-tx);font-weight:600}
+button.b:hover{filter:brightness(1.12)}
+button.l{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;min-height:42px;padding:0 14px;cursor:pointer;background:var(--card);color:var(--ink)}
+button.l:hover{border-color:var(--sub)}
+button.dash{width:100%;border:1px dashed light-dark(#b6c2c6,#3a4a52);background:transparent;color:var(--em);font:inherit;font-size:14px;font-weight:600;border-radius:6px;min-height:42px;cursor:pointer}
+.box{border-radius:6px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .box.em{background:var(--em-bg);border:1px solid var(--em-b)}
 .box.bl{background:var(--bl-bg);border:1px solid var(--bl-b)}
-.box small{display:block;font-size:12px;color:var(--sub)}
-.box strong{font-size:17px}
+.box small{display:block;font-size:12.5px;color:var(--sub)}
+.box strong{font-size:20px;font-weight:650}
 input[type=range]{accent-color:var(--em);padding:0;border:0;min-height:28px;background:transparent}
 .row2{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-bottom:2px}
-.row2 b{color:var(--ink)}
-.fert{background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:6px}
-.frow{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 36px;gap:6px;align-items:end}
+.row2 b{color:var(--ink);font-variant-numeric:tabular-nums}
+.fert{background:var(--fill);border:1px solid var(--line);border-radius:6px;padding:10px;display:grid;gap:6px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px 36px;gap:8px;align-items:end}
 .frow input,.frow select{font-size:15px;padding:6px 8px;min-height:40px}
-.frow .x{border:0;background:transparent;color:var(--red);font-size:20px;min-height:40px;cursor:pointer}
+.frow .x{border:0;background:transparent;color:var(--sub);font-size:20px;min-height:40px;cursor:pointer;border-radius:4px}
+.frow .x:hover{color:var(--red);background:var(--red-bg)}
 .fert details summary{font-size:12.5px;color:var(--em);cursor:pointer;min-height:26px;display:flex;align-items:center;gap:8px}
-.tag{font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;color:#fff}
-.tag.A{background:#2563eb}.tag.B{background:#c2410c}
+.tag{font-size:11.5px;font-weight:650;border-radius:4px;padding:1px 7px;border:1px solid}
+.tag.A{color:var(--bl);background:var(--bl-bg);border-color:var(--bl-b)}.tag.B{color:var(--amb);background:var(--amb-bg);border-color:var(--amb-b)}
 .g6{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
-.g6 input{font-size:14px;padding:5px 7px;min-height:36px;font-weight:500}
-.g6 label{font-size:11px;color:var(--sub)}
-.al{padding:10px 12px;border-radius:10px;font-size:13.5px;border:1px solid;line-height:1.4}
-.al small{display:block;opacity:.8;font-size:11.5px;margin-top:2px}
-.al.e{background:var(--red-bg);border-color:var(--red-b);color:var(--red)}
-.al.a{background:var(--amb-bg);border-color:var(--amb-b);color:var(--amb)}
-.al.i{background:var(--inf-bg);border-color:var(--line);color:var(--ink)}
-.al.o{background:var(--em-bg);border-color:var(--em-b);color:var(--em)}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g6 input{font-size:14px;padding:5px 7px;min-height:36px;font-weight:450}
+.g6 label{font-size:11.5px;color:var(--sub)}
+/* alertas */
+.al{padding:10px 12px 10px 14px;border-radius:0 6px 6px 0;font-size:13.5px;line-height:1.45;border-left:3px solid;background:var(--card);color:var(--ink)}
+.al small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
+.al.e{border-color:var(--red);background:var(--red-bg)}
+.al.a{border-color:var(--amb);background:var(--amb-bg)}
+.al.i{border-color:var(--line);background:var(--card)}
+.al.o{border-color:var(--ok);background:var(--ok-bg)}
+/* painel de leitura */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--marca);color:#fff;border-radius:var(--r);overflow:hidden}
 @media(min-width:640px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.kpi span{display:block;font-size:12px;color:var(--sub)}
-.kpi strong{display:block;font-size:20px;letter-spacing:-.01em;margin:2px 0}
-.ok{color:var(--em)}.bad{color:var(--red)}.warn{color:var(--amb)}
-.nuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{padding:14px 16px;border-right:1px solid #ffffff22;border-bottom:1px solid #ffffff22}
+.kpi span{display:block;font-size:12.5px;color:#ffffffc0;line-height:1.35}
+.kpi span:last-child{font-size:11.5px;color:#ffffff9c;margin-top:2px}
+.kpi strong{display:block;font-size:25px;font-weight:600;letter-spacing:-.01em;margin:3px 0 1px;color:#fff}
+.kpis .bad{color:#ffc2bd}.kpis .bad::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff8a80;margin-left:8px;vertical-align:middle}
+.kpis .ok{color:#fff}
+.ok{color:var(--ok)}.bad{color:var(--red)}.warn{color:var(--amb)}
+.nuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 @media(min-width:640px){.nuts{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.nut{background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:10px}
-.nut span{font-size:12px;color:var(--sub);display:block}.nut b{font-size:18px}.nut small{display:block;font-size:11.5px;color:var(--sub)}
+.nut{padding:10px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.nut span{font-size:12.5px;color:var(--sub);display:block}.nut b{font-size:19px;font-weight:600}.nut small{display:block;font-size:12px;color:var(--sub)}
 svg{display:block;width:100%}
 svg text{fill:var(--sub);font-size:11px;font-family:inherit}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;color:var(--sub);font-weight:600}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+th{font-size:12.5px;color:var(--sub);font-weight:600;background:var(--fill)}
+td.n,th.n{text-align:right}
 .scroll{overflow-x:auto}
-.steps{display:grid;gap:8px}
-.step{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:var(--fill);border:1px solid var(--line)}
-.step.inj{background:var(--em-bg);border-color:var(--em-b)}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .st{font-size:13px;color:var(--sub);min-height:1.3em;margin-top:6px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;border-radius:16px;min-height:34px;padding:0 12px;cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#fff}
-.refs{margin:0;padding-left:20px;font-size:13.5px}.refs li{margin:5px 0}
-details.more summary{cursor:pointer;color:var(--em);font-weight:600;font-size:14px;min-height:30px}
-.dlg{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.chips:not(:empty)::before{content:"Setores salvos";font-size:13px;color:var(--sub);margin-right:4px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;border-radius:6px;min-height:34px;padding:0 12px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--marca);border-color:var(--marca);color:var(--marca-tx)}
+.refs{margin:0;padding-left:20px;font-size:13.5px;max-width:80ch}.refs li{margin:6px 0}
+details.more summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:14.5px;min-height:30px}
+.dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
 .dlg.on{display:flex}.dlg .card{max-width:420px;width:100%}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--sub);margin-top:6px}
-.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
-.rodape{margin-top:22px;padding:12px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
-.conf{display:grid;gap:4px;font-size:13px;color:var(--sub);margin-top:-6px}.conf b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--sub);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.rodape{max-width:1200px;margin:0 auto;padding:16px 20px 30px;border-top:1px solid var(--line);font-size:12.5px;color:var(--sub)}
+.conf{display:grid;gap:4px;font-size:13px;color:var(--sub);padding:0 2px}.conf b{color:var(--ink);font-variant-numeric:tabular-nums}
+/* ordem de serviço */
+.doc{max-width:860px;margin:0 auto;padding:28px 32px}
+.doc-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:14px;flex-wrap:wrap}
+.doc-top .id h2{margin:0;font-size:19px;font-weight:650}
+.doc-top .id p{margin:2px 0 0;font-size:13px;color:var(--sub)}
+.doc-n{text-align:right;font-size:13px;color:var(--sub)}
+.doc-n b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.campos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:6px;margin:18px 0;overflow:hidden}
+@media(max-width:620px){.campos{grid-template-columns:repeat(2,minmax(0,1fr))}.doc{padding:20px 16px}}
+.campos div{padding:8px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.campos span{display:block;font-size:12px;color:var(--sub)}
+.campos b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.doc h3{font-size:14.5px;font-weight:650;margin:22px 0 8px}
+.doc .inj td{background:var(--em-bg)}
+.nota{font-size:14px;margin:10px 0 0;max-width:80ch}
+.osconf{margin-top:14px;border-left:3px solid var(--amb);background:var(--amb-bg);padding:10px 12px;font-size:13.5px;border-radius:0 6px 6px 0}
+.osconf ul{margin:4px 0 0;padding-left:20px}
+.ass{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;margin-top:34px}
+.ass div{border-top:1px solid var(--ink);padding-top:6px;font-size:12.5px;color:var(--sub)}
+.doc-ref{margin:26px 0 0;font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:600px){
+ .hd{padding:10px 14px 0}.hd .base{display:none}.hd h1 small{font-size:12px}
+ nav{gap:0;margin-top:2px}nav button{flex:1 1 auto;padding:10px 6px 11px;font-size:14px}nav .lg{display:none}
+ main{padding:14px 14px 50px}.card{padding:16px 14px}
+ .frow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}.frow>div:first-child{grid-column:1/3}.frow .x{grid-column:3;grid-row:1}
+ .g6{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .kpi{padding:12px}.kpi strong{font-size:21px}
+ .ttl .seg{width:100%!important}
+}
 [hidden]{display:none!important}
-@media print{header,nav,.np,#tab-calc,#tab-hist,.ref{display:none!important}#tab-os{display:block!important}body{background:#fff;color:#000}.card{border:0;padding:0}main{padding:0}}
+@media(prefers-reduced-motion:no-preference){button,input,select{transition:border-color .15s,background-color .15s,color .15s}}
+@page{size:A4;margin:14mm}
+@media print{header,nav,.np,#tab-calc,#tab-hist,.ref,.rodape{display:none!important}#tab-os{display:block!important}
+ :root{color-scheme:light}body{background:#fff;color:#000;font-size:12.5px}main{padding:0;max-width:none}
+ .card{border:0;padding:0}.doc{padding:0;max-width:none}.campos,.campos div,th,td{border-color:#999}th{background:#eee!important}
+ .doc .inj td{background:#f0f0f0!important}.osconf{background:#fff!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
 <header><div class="hd">
- <div><h1>Calculadora de fertirrigação</h1><p>Calda, injeção, salinidade (CE) e ordem de serviço</p></div>
+ <div class="id"><span class="marca" id="marcaLogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.2c3.2 4 5.6 7.1 5.6 10.1a5.6 5.6 0 0 1-11.2 0C6.4 10.3 8.8 7.2 12 3.2Z"/><path d="M9.2 14.2a2.9 2.9 0 0 0 2.8 2.6" stroke-linecap="round"/></svg></span>
+  <h1><span id="marcaNome" hidden></span>Calculadora de fertirrigação<small>Dimensionamento de calda, injeção e salinidade</small></h1></div>
+ <p class="base">Base técnica: Vidal (2019)</p>
  <nav role="tablist" aria-label="Abas">
-  <button role="tab" id="bt-calc" aria-selected="true" data-tab="calc">Calculadora e simulador</button>
+  <button role="tab" id="bt-calc" aria-selected="true" data-tab="calc">Calculadora<span class="lg"> e simulador</span></button>
   <button role="tab" id="bt-os" aria-selected="false" data-tab="os">Ordem de serviço</button>
   <button role="tab" id="bt-hist" aria-selected="false" data-tab="hist">Histórico (<span id="hcount">0</span>)</button>
  </nav>
 </div></header>
 <main>
-<p class="ref">Cálculo de referência. As contas seguem o livro Fertirrigación: desde la teoría a la práctica (Vidal, 2019); o técnico confere antes de aplicar e mede a CE na saída do emissor.</p>
+<p class="ref"><b>Cálculo de referência.</b> As contas seguem o livro Fertirrigación: desde la teoría a la práctica (Vidal, 2019), com a página ou o quadro ao lado de cada número. O técnico confere antes de aplicar e mede a CE na saída do emissor.</p>
 
 <!-- ABA 1 -->
 <section id="tab-calc" role="tabpanel">
@@ -127,47 +186,47 @@ details.more summary{cursor:pointer;color:var(--em);font-weight:600;font-size:14
 <div class="cols">
  <div class="stack">
   <section class="card">
-   <h2>1. Setor e hidráulica</h2>
+   <h2><span class="n">1</span>Setor e hidráulica</h2>
    <div class="g2">
     <div class="fl" style="grid-column:1/-1"><label for="nome">Nome do setor</label><input id="nome" type="text" autocomplete="off"></div>
-    <div class="fl"><label for="plantas">Nº de plantas</label><input id="plantas" inputmode="decimal"></div>
-    <div class="fl"><label for="emp">Microaspersores por planta</label><input id="emp" inputmode="decimal"></div>
-    <div class="fl"><label for="qem">Vazão do microaspersor (L/h)</label><input id="qem" inputmode="decimal"></div>
-    <div class="fl"><label for="ceAgua">CE da água (dS/m)</label><input id="ceAgua" inputmode="decimal"></div>
-    <div class="fl"><label for="T">Irrigação total (min)</label><input id="T" inputmode="decimal"></div>
-    <div class="fl"><label for="press">Pressurização antes de injetar (min)</label><input id="press" inputmode="decimal"></div>
-    <div class="fl"><label for="av">Tempo de avanço (min)</label><input id="av" inputmode="decimal"></div>
-    <div class="fl"><label for="cap">Tanque físico máx. (L)</label><input id="cap" inputmode="decimal"></div>
+    <div class="fl"><label for="plantas">Número de plantas</label><div class="in" style="--pr:66px"><input id="plantas" inputmode="decimal"><span class="u">plantas</span></div></div>
+    <div class="fl"><label for="emp">Microaspersores por planta</label><div class="in"><input id="emp" inputmode="decimal"><span class="u">un.</span></div></div>
+    <div class="fl"><label for="qem">Vazão do microaspersor</label><div class="in"><input id="qem" inputmode="decimal"><span class="u">L/h</span></div></div>
+    <div class="fl"><label for="ceAgua">CE da água</label><div class="in"><input id="ceAgua" inputmode="decimal"><span class="u">dS/m</span></div></div>
+    <div class="fl"><label for="T">Irrigação total</label><div class="in"><input id="T" inputmode="decimal"><span class="u">min</span></div></div>
+    <div class="fl"><label for="press">Pressurização antes de injetar</label><div class="in"><input id="press" inputmode="decimal"><span class="u">min</span></div></div>
+    <div class="fl"><label for="av">Tempo de avanço</label><div class="in"><input id="av" inputmode="decimal"><span class="u">min</span></div></div>
+    <div class="fl"><label for="cap">Capacidade do tanque</label><div class="in"><input id="cap" inputmode="decimal"><span class="u">L</span></div></div>
     <div class="fl" style="grid-column:1/-1"><span class="lbl">Arranjo do plantio</span><div class="seg"><button id="arTri" aria-pressed="true">Triângulo</button><button id="arRet" aria-pressed="false">Quadrado ou retângulo</button></div></div>
-    <div class="fl"><label for="e1" id="e1L">Distância entre plantas (m)</label><input id="e1" inputmode="decimal"></div>
-    <div class="fl" id="e2F"><label for="e2">Distância entre linhas (m)</label><input id="e2" inputmode="decimal"></div>
+    <div class="fl"><label for="e1" id="e1L">Distância entre plantas</label><div class="in"><input id="e1" inputmode="decimal"><span class="u">m</span></div></div>
+    <div class="fl" id="e2F"><label for="e2">Distância entre linhas</label><div class="in"><input id="e2" inputmode="decimal"><span class="u">m</span></div></div>
     <div class="fl"><label for="cultura">Cultura</label><select id="cultura"></select></div>
-    <div class="fl"><label for="lim">Limite de CE (dS/m)</label><input id="lim" inputmode="decimal"></div>
+    <div class="fl"><label for="lim">Limite de CE</label><div class="in"><input id="lim" inputmode="decimal"><span class="u">dS/m</span></div></div>
    </div>
    <p class="hint" id="limNota"></p>
-   <div class="btns np" style="margin-top:10px"><button class="l" id="salvarSetor">Salvar setor</button><button class="l" id="novoSetor">Novo setor</button><button class="l" id="apagarSetor" style="color:var(--red)">Apagar setor</button></div>
+   <div class="btns np" style="margin-top:14px"><button class="l" id="salvarSetor">Salvar setor</button><button class="l" id="novoSetor">Novo setor</button><button class="l" id="apagarSetor" style="color:var(--red)">Apagar setor</button></div>
   </section>
 
   <section class="card">
-   <h2>2. Volume de calda e injeção</h2>
+   <h2><span class="n">2</span>Volume de calda e injeção</h2>
    <div class="box em"><div><small>Volume sugerido para dissolver com segurança</small><strong id="vSug">–</strong><small id="vSugN"></small></div><button class="b" id="usarSug">Usar sugerido</button></div>
-   <div class="g2" style="margin-top:12px">
-    <div class="fl"><label for="V">Volume de calda adotado (L)</label><input id="V" inputmode="decimal"></div>
-    <div class="fl"><label for="q">Taxa de injeção (L/h)</label><input id="q" inputmode="decimal"></div>
+   <div class="g2" style="margin-top:14px">
+    <div class="fl"><label for="V">Volume de calda adotado</label><div class="in"><input id="V" inputmode="decimal"><span class="u">L</span></div></div>
+    <div class="fl"><label for="q">Taxa de injeção</label><div class="in"><input id="q" inputmode="decimal"><span class="u">L/h</span></div></div>
    </div>
-   <div style="margin-top:12px"><div class="row2"><span>Tempo de injeção</span><b id="tInjL">–</b></div><input type="range" id="tR" min="5" max="150" step="1" aria-label="Tempo de injeção em minutos"></div>
+   <div style="margin-top:14px"><div class="row2"><span>Tempo de injeção</span><b id="tInjL">–</b></div><input type="range" id="tR" min="5" max="150" step="1" aria-label="Tempo de injeção em minutos"></div>
    <p class="hint" id="injHint"></p>
   </section>
 
   <section class="card">
-   <div class="ttl"><h2>3. Formulação da calda</h2><div class="seg" style="width:15em"><button id="mDose" aria-pressed="true">Por dose (kg)</button><button id="mCe" aria-pressed="false">Por CE alvo</button></div></div>
+   <div class="ttl"><h2><span class="n">3</span>Formulação da calda</h2><div class="seg" style="width:16em"><button id="mDose" aria-pressed="true">Por dose (kg)</button><button id="mCe" aria-pressed="false">Por CE alvo</button></div></div>
    <div id="pDose" class="stack" style="gap:8px">
     <div id="ferts" class="stack" style="gap:8px"></div>
-    <button class="dash" id="addF">+ Adicionar fertilizante (máx. 5)</button>
-    <p class="hint">Quantidade por aplicação no setor. As garantias e limites vêm do livro e do rótulo comum; confira com o rótulo do produto em "Garantias e limites".</p>
+    <button class="dash" id="addF">+ Adicionar fertilizante (até 5)</button>
+    <p class="hint">Quantidade por aplicação no setor. As garantias seguem o livro (Cuadro 4.9, p. 85). Rótulos vendidos no Brasil podem trazer outros teores, como ureia 45% e nitrato de potássio 13-44; ajuste em "Garantias e limites" conforme o rótulo do produto.</p>
    </div>
-   <div id="pCe" class="stack" style="gap:10px" hidden>
-    <div class="fl"><label for="ceAlvo">CE final desejada na linha (dS/m)</label><input id="ceAlvo" inputmode="decimal" style="border-color:var(--bl-b)"></div>
+   <div id="pCe" class="stack" style="gap:12px" hidden>
+    <div class="fl"><label for="ceAlvo">CE final desejada na linha</label><div class="in"><input id="ceAlvo" inputmode="decimal"><span class="u">dS/m</span></div></div>
     <div class="fl"><label for="fertCe">Fertilizante base para elevar a CE</label><select id="fertCe"></select></div>
     <div class="box bl"><div><small>Massa calculada para o tanque</small><strong id="kgCe">–</strong><small id="kgCeN"></small></div><button class="l" id="ceParaDose">Levar para o modo por dose</button></div>
    </div>
@@ -175,20 +234,20 @@ details.more summary{cursor:pointer;color:var(--em);font-weight:600;font-size:14
  </div>
 
  <div class="stack">
+  <div class="kpis" id="kpis" aria-live="polite"></div>
   <div id="alertas" class="stack" style="gap:8px" aria-live="polite"></div>
-  <div class="kpis" id="kpis"></div>
   <div class="conf" id="conf"></div>
   <section class="card">
-   <h2>Simulação: CE na linha pelo tempo de injeção</h2>
-   <p class="hint" style="margin:-6px 0 8px">Mesma dose e mesmo volume de calda. Injetar em menos tempo concentra os sais e eleva a CE.</p>
+   <h2>CE na linha pelo tempo de injeção</h2>
+   <p class="hint" style="margin:-8px 0 10px">Mesma dose e mesmo volume de calda. Injetar em menos tempo concentra os sais e eleva a CE.</p>
    <svg id="graf" height="240" role="img" aria-label="CE na linha para cada tempo de injeção"></svg>
-   <div class="legend"><span><i style="background:var(--em)"></i>CE na linha</span><span><i style="background:var(--red)"></i>Limite de CE</span><span><i style="background:var(--em-b);height:10px"></i>Tempos que cabem e dão boa uniformidade</span></div>
+   <div class="legend"><span><i style="background:var(--em)"></i>CE na linha</span><span><i style="background:var(--red)"></i>Limite de CE</span><span><i style="background:var(--em-b);height:10px"></i>Tempos que cabem na irrigação com boa uniformidade</span></div>
   </section>
   <section class="card">
    <h2>Nutrientes desta aplicação</h2>
    <div class="nuts" id="nuts"></div>
    <p class="hint" id="custoL" style="margin-top:10px"></p>
-   <div class="btns np" style="margin-top:12px"><button class="b" id="registrar">Registrar no histórico</button></div>
+   <div class="btns np" style="margin-top:14px"><button class="b" id="registrar">Registrar no histórico</button></div>
    <p class="st" id="st1"></p>
   </section>
   <details class="card more">
@@ -200,11 +259,12 @@ details.more summary{cursor:pointer;color:var(--em);font-weight:600;font-size:14
     <li><b>Uniformidade</b>: a injeção deve durar ao menos o tempo de avanço (Vidal, p. 176 e 177, Cuadro 9.2).</li>
     <li><b>Volume mínimo</b>: no máximo 200 kg de sais por 1.000 L (Vidal, p. 174), e cada adubo ocupa a fração massa ÷ máximo aconselhável por 1.000 L do Cuadro 4.2 (~20 °C). Água fria dissolve menos (p. 73); adubos com íon comum dissolvem menos juntos, faça a prova do jarro (p. 74).</li>
     <li><b>Compatibilidade</b>: cálcio não vai com sulfato nem fosfato; tanque A sem cálcio e tanque B sem sulfatos e fosfatos (Vidal, p. 72).</li>
+    <li><b>Garantias</b>: teores do Cuadro 4.9 (Vidal, p. 85), como ureia 46% N, nitrato de potássio 13,5-46 e KCl 60% K₂O. Cálcio = CaO × 0,7147.</li>
     <li><b>Concentração na linha</b> (g/L) = massa × 1.000 ÷ [(vazão do setor + taxa) × tempo de injeção ÷ 60].</li>
-    <li><b>CE na linha</b> = CE da água + CE de cada adubo nessa concentração, interpolada no Cuadro 4.6 (0,1, 0,5 e 1 g/L; Vidal, p. 79). A ureia quase não muda a CE. Acima de 1 g/L o valor é extrapolado.</li>
+    <li><b>CE na linha</b> = CE da água + CE de cada adubo nessa concentração, interpolada no Cuadro 4.6 (0,1, 0,5 e 1 g/L; Vidal, p. 79). É o terceiro método do livro (p. 78 e 79): os valores foram medidos em água destilada e somar os adubos é uma aproximação, então a CE real sempre sai um pouco diferente. O livro indica medir a CE como o modo mais preciso. A ureia quase não muda a CE. Acima de 1 g/L o valor é extrapolado.</li>
     <li><b>Modo por CE alvo</b>: procura a concentração do adubo que dá a CE desejada no Cuadro 4.6 e volta para a massa pela fórmula acima.</li>
     <li><b>Limite de CE</b>: CE umbral da água (CEa) do Cuadro 5.5 (Vidal, p. 113). O coqueiro não consta no livro; o 2,8 dS/m é o valor do protótipo e pode ser trocado.</li>
-    <li><b>Cloreto</b>: acima de 4 meq/L (140 mg/L) os problemas crescem (Vidal, p. 114). Cloro no KCl: 47% (Cuadro 4.8).</li>
+    <li><b>Cloreto</b>: acima de 4 meq/L (140 mg/L) os problemas crescem (Vidal, p. 114). Cloro no KCl: 47% (Cuadro 4.8). A conta usa a concentração na linha durante a injeção, que é o pior momento.</li>
     <li><b>Diluição</b>: o usual é 1:200 a 1:500 da vazão do setor (Vidal, p. 174).</li>
    </ol>
    <p class="hint">Fonte: Vidal P., I. Fertirrigación: desde la teoría a la práctica. Universidad de Concepción, Chile, 2019.</p>
@@ -215,17 +275,21 @@ details.more summary{cursor:pointer;color:var(--em);font-weight:600;font-size:14
 
 <!-- ABA 2 -->
 <section id="tab-os" role="tabpanel" hidden>
- <div class="card">
-  <div class="ttl"><h2 style="font-size:15px">Ordem de serviço · fertirrigação</h2><div class="btns np"><button class="b" id="imprimir">Imprimir ficha</button><button class="l" id="osCopiar">Copiar texto</button></div></div>
-  <p id="osCab" style="margin:0 0 12px;color:var(--sub);font-size:14px"></p>
-  <div class="steps" id="osSteps"></div>
-  <h2 style="margin-top:18px" id="osTq">Preparo da calda</h2>
+ <div class="card doc">
+  <div class="doc-top"><div class="id"><span class="marca" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.2c3.2 4 5.6 7.1 5.6 10.1a5.6 5.6 0 0 1-11.2 0C6.4 10.3 8.8 7.2 12 3.2Z"/><path d="M9.2 14.2a2.9 2.9 0 0 0 2.8 2.6" stroke-linecap="round"/></svg></span><div><h2>Ordem de serviço de fertirrigação</h2><p id="osEmp">Aplicação de adubo pela rede de irrigação</p></div></div>
+   <div class="doc-n">Nº<b id="osNum">–</b><span id="osData"></span></div></div>
+  <div class="btns np" style="margin-top:14px"><button class="b" id="imprimir">Imprimir ou salvar em PDF</button><button class="l" id="osCopiar">Copiar texto</button></div>
+  <div class="campos" id="osCab"></div>
+  <h3>Sequência da irrigação</h3>
+  <div class="scroll"><table id="osSteps"></table></div>
+  <h3 id="osTq">Preparo da calda</h3>
   <div class="scroll"><table id="osTab"></table></div>
-  <p id="osCe" style="margin:12px 0 6px"></p>
-  <p style="margin:0;font-size:14px"><b>Instrução ao operador:</b> encher o tanque até a metade com água, dissolver os adubos aos poucos sob agitação e completar até o volume final antes de começar a injeção. Manter a agitação durante a aplicação (Vidal, p. 175).</p>
-  <div id="osConf" style="margin-top:12px"></div>
-  <p style="margin:14px 0 0;font-size:12.5px;color:var(--sub)">Referência das contas: Vidal P., I. Fertirrigación: desde la teoría a la práctica. Universidad de Concepción, Chile, 2019.</p>
-  <p style="margin-top:22px;font-size:14px">Conferido por: ____________________ &nbsp; Executado por: ____________________ &nbsp; Início: ______</p>
+  <h3>Controles técnicos</h3>
+  <p id="osCe" class="nota" style="margin-top:0"></p>
+  <p class="nota"><b>Instrução ao operador:</b> encher o tanque até a metade com água, dissolver os adubos aos poucos sob agitação e completar até o volume final antes de começar a injeção. Manter a agitação durante a aplicação (Vidal, p. 175). Medir a CE na saída do emissor durante a injeção.</p>
+  <div id="osConf"></div>
+  <div class="ass"><div>Responsável técnico</div><div>Operador</div><div>Início (data e hora)</div><div>Término (data e hora)</div></div>
+  <p class="doc-ref">Referência das contas: Vidal P., I. Fertirrigación: desde la teoría a la práctica. Universidad de Concepción, Chile, 2019.</p>
   <p class="st np" id="st2"></p>
  </div>
 </section>
@@ -233,9 +297,9 @@ details.more summary{cursor:pointer;color:var(--em);font-weight:600;font-size:14
 <!-- ABA 3 -->
 <section id="tab-hist" role="tabpanel" hidden>
  <div class="stack">
-  <section class="card"><h2>Balanço acumulado de nutrientes aplicados</h2><div class="nuts" id="acum"></div></section>
+  <section class="card"><h2>Nutrientes aplicados no acumulado</h2><div class="nuts" id="acum"></div></section>
   <section class="card">
-   <div class="ttl"><h2>Registros de operação</h2><div class="btns"><button class="l" id="csv">Baixar CSV</button><button class="l" id="csvCopiar">Copiar CSV</button><button class="l" id="csvImp">Importar CSV</button><input type="file" id="csvArq" accept=".csv,text/csv,text/plain" hidden></div></div>
+   <div class="ttl"><h2>Registros de aplicação</h2><div class="btns"><button class="l" id="csv">Baixar CSV</button><button class="l" id="csvCopiar">Copiar CSV</button><button class="l" id="csvImp">Importar CSV</button><input type="file" id="csvArq" accept=".csv,text/csv,text/plain" hidden></div></div>
    <div class="scroll"><table id="hist"></table></div>
    <p class="hint" id="histFoot">Guardado neste aparelho, no navegador.</p>
    <p class="hint">Para ter cópia de segurança, baixe o CSV e guarde numa pasta (por exemplo, no Google Drive). Importar o CSV traz os registros de volta sem duplicar os que já estão aqui.</p>
@@ -243,20 +307,20 @@ details.more summary{cursor:pointer;color:var(--em);font-weight:600;font-size:14
   </section>
  </div>
 </section>
-<footer class="rodape"><b>Referência das contas:</b> Vidal P., I. Fertirrigación: desde la teoría a la práctica. Universidad de Concepción, Chile, 2019. As páginas e quadros aparecem ao lado de cada número. O limite de CE do coqueiro não vem do livro.</footer>
 </main>
+<footer class="rodape"><b>Referência das contas:</b> Vidal P., I. Fertirrigación: desde la teoría a la práctica. Universidad de Concepción, Chile, 2019. As páginas e quadros aparecem ao lado de cada número. O limite de CE do coqueiro não vem do livro. A CE prevista é uma estimativa; confirme medindo.</footer>
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="card"><p id="dlgTxt" style="margin:0 0 14px"></p><div class="btns" style="justify-content:flex-end"><button class="l" id="dlgNao">Cancelar</button><button class="b" id="dlgSim" style="background:var(--red);color:#fff">Apagar</button></div></div></div>
 
 <script id="engine">
 /* Motor de cálculo (funções puras). Fonte: Vidal (2019). */
 var CAT=[
- {id:'ureia',nome:'Ureia',g:{N:45},max:350,sol:1000,ce:[.001,.001,.002],ions:[]},
+ {id:'ureia',nome:'Ureia',g:{N:46},max:350,sol:1000,ce:[.001,.001,.002],ions:[]},
  {id:'kcl',nome:'Cloreto de potássio branco (KCl)',g:{K2O:60},max:250,sol:238,ce:[.194,.948,1.88],ions:['K','Cl'],cl:.47},
  {id:'map',nome:'MAP purificado',g:{N:12,P2O5:61},max:200,sol:227,ce:[.096,.455,.889],ions:['NH4','PO4']},
  {id:'sa',nome:'Sulfato de amônio',g:{N:21,S:22},max:120,sol:null,ce:[.221,1.033,1.887],ions:['NH4','SO4']},
  {id:'can',nome:'Nitrato de cálcio',g:{N:15.5,CaO:26},max:200,sol:2660,ce:[.13,.605,1.177],ions:['Ca','NO3','NH4']},
- {id:'kno3',nome:'Nitrato de potássio',g:{N:13,K2O:44},max:120,sol:133,ce:[.144,.693,1.364],ions:['K','NO3']},
+ {id:'kno3',nome:'Nitrato de potássio',g:{N:13.5,K2O:46},max:120,sol:133,ce:[.144,.693,1.364],ions:['K','NO3']},
  {id:'sop',nome:'Sulfato de potássio',g:{K2O:50,S:18},max:100,sol:120,ce:[.188,.88,1.694],ions:['K','SO4']},
  {id:'mkp',nome:'Fosfato monopotássico (MKP)',g:{P2O5:52,K2O:34},max:200,sol:330,ce:[.079,.375,.746],ions:['K','PO4']},
  {id:'mgs',nome:'Sulfato de magnésio',g:{MgO:16,S:13},max:100,sol:350,ce:[.099,.41,.753],ions:['Mg','SO4']},
@@ -293,7 +357,8 @@ function temIon(f,ion){var b=fb(f.fid);if(ion==='Ca'&&f.CaO>0)return true;if(ion
 function areaPlanta(st){return st.arranjo==='tri'?(st.e1>0?st.e1*st.e1*Math.sqrt(3)/2:0):(st.e1>0&&st.e2>0?st.e1*st.e2:0);}
 function fmt(v,d){if(v==null||!isFinite(v))return '–';return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function calcular(s){
- var r={al:[]},st=s.setor;
+ var r={al:[]},st=Object.assign({},s.setor);
+ ['plantas','emp','qem','ceAgua','T','press','av','cap','e1','e2','lim'].forEach(function(k){if(typeof st[k]==='number'&&st[k]<0)st[k]=0});
  r.Qs=st.plantas*(st.emp||0)*st.qem;
  r.apl=areaPlanta(st);r.area=r.apl?st.plantas*r.apl/10000:null;r.plha=r.apl?10000/r.apl:null;
  r.V=s.V>0?s.V:0;r.q=s.q>0?s.q:0;
@@ -342,8 +407,13 @@ function calcular(s){
  r.lim=st.lim>0?st.lim:null;
  /* alertas */
  var A=function(nv,t,ref){r.al.push({nv:nv,t:t,ref:ref||''})};
+ r.ok=r.Qs>0&&r.q>0&&r.V>0;
+ if(!r.ok){['ceLinha','ceInc','cLinha','clLinha','clMed','ceMed','dil','tInj','lav'].forEach(function(k){r[k]=NaN});}
  if(!(r.Qs>0))A('e','Informe plantas, microaspersores e vazão para calcular a vazão do setor.');
  if(!(r.q>0)||!(r.V>0))A('e','Informe o volume de calda e a taxa de injeção.');
+ if(st.T>0&&st.press>=st.T)A('e','A pressurização ('+fmt(st.press,0)+' min) ocupa toda a irrigação ('+fmt(st.T,0)+' min).');
+ if(r.lim!=null&&st.ceAgua>r.lim)A('e','A água já chega com CE de '+fmt(st.ceAgua,2)+' dS/m, acima do limite de '+fmt(r.lim,1)+' dS/m. Qualquer adubo aumenta o problema.',(CULT.filter(function(c){return c.id===st.cultura})[0]||{}).livro?'Vidal, Cuadro 5.5':'limite informado, sem fonte no livro');
+ if(r.ok){
  if(s.modo==='ce'){if(!(s.ceAlvo>st.ceAgua))A('e','A CE alvo precisa ser maior que a CE da água ('+fmt(st.ceAgua,2)+' dS/m).');else if(r.ceAlvoFalha)A('e','Este adubo não chega a essa CE.');}
  if(r.doisTanques)A('a','Incompatibilidade: cálcio não pode ir no mesmo tanque que sulfato ou fosfato (entope). Use dois tanques, A sem cálcio e B com o cálcio, injetados um depois do outro na mesma taxa. O volume adotado foi dividido entre eles.','Vidal, p. 72');
  r.tanques.forEach(function(t){var nm=r.doisTanques?'do tanque '+t.k+' ':'';
@@ -353,13 +423,14 @@ function calcular(s){
  if(st.cap>0&&r.V>st.cap)A('e','Capacidade excedida: o volume adotado ('+fmt(r.V,0)+' L) passa do tanque físico ('+fmt(st.cap,0)+' L).');
  if(r.tInj>0&&st.av>0&&r.tInj<st.av)A('a','Uniformidade comprometida: a injeção ('+fmt(r.tInj,0)+' min) é mais curta que o tempo de avanço ('+fmt(st.av,0)+' min).','Vidal, p. 176, Cuadro 9.2');
  if(r.tInj>0&&r.lav<r.lavMin)A('e',(r.lav<0?'A injeção passa do fim da irrigação. ':'Lavagem insuficiente: restam '+fmt(r.lav,0)+' min de água limpa. ')+'O mínimo é '+fmt(r.lavMin,0)+' min (o tempo de avanço, e nunca menos de 15 min). Reduza o volume de calda, aumente a taxa ou a irrigação.','Vidal, p. 175 e 176');
- if(r.lim!=null&&r.massa>0&&r.ceLinha>r.lim)A('e','Risco de salinidade: CE de '+fmt(r.ceLinha,2)+' dS/m na linha passa do limite de '+fmt(r.lim,1)+' dS/m. Aumente o tempo de injeção ou divida a dose.',(CULT.filter(function(c){return c.id===st.cultura})[0]||{}).livro?'Vidal, Cuadro 5.5':'limite informado, sem fonte no livro');
+ if(r.lim!=null&&r.massa>0&&r.ceLinha>r.lim&&!(st.ceAgua>r.lim))A('e','Risco de salinidade: CE de '+fmt(r.ceLinha,2)+' dS/m na linha passa do limite de '+fmt(r.lim,1)+' dS/m. Aumente o tempo de injeção ou divida a dose.',(CULT.filter(function(c){return c.id===st.cultura})[0]||{}).livro?'Vidal, Cuadro 5.5':'limite informado, sem fonte no livro');
  if(r.lim==null&&r.massa>0)A('i','Informe o limite de CE da cultura para eu conferir a salinidade.');
  if(r.clLinha>140)A('a','Cloreto na linha durante a injeção: '+fmt(r.clLinha,0)+' mg/L. Acima de 140 mg/L os problemas crescem; confira a tolerância da cultura.','Vidal, p. 114');
  if(r.cLinha>1)A('a','Na linha chegam '+fmt(r.cLinha,2)+' g/L de adubo, acima da faixa de 0,1 a 1 g/L da tabela de CE. Acima de 1 g/L a CE foi extrapolada.','Vidal, Cuadro 4.6');
  if(semCE.length)A('a','Sem CE no livro para '+semCE.map(nomeRow).join(', ')+'. Informe a CE a 1 g/L em "Garantias e limites".');
  if(r.dil&&r.Qs>0&&(r.dil<200||r.dil>500))A('i','Diluição de 1:'+fmt(r.dil,0)+'. O usual é 1:200 a 1:500, ou '+fmt(r.injMin,0)+' a '+fmt(r.injMax,0)+' L/h neste setor. Confira se o injetor trabalha bem nessa taxa.','Vidal, p. 174');
- if(!r.al.some(function(a){return a.nv==='e'||a.nv==='a'})&&r.massa>0)A('o','Tudo dentro dos limites conferidos.');
+ }
+ if(r.ok&&!r.al.some(function(a){return a.nv==='e'||a.nv==='a'})&&r.massa>0)A('o','Tudo dentro dos limites conferidos.');
  return r;
 }
 if(typeof module!=='undefined')module.exports={CAT:CAT,CULT:CULT,calcular:calcular,novaLinha:novaLinha,ceDe:ceDe,cPara:cPara};
@@ -372,6 +443,10 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const numIn=v=>{const s=String(v).trim();if(!s)return 0;if(/^\d{1,3}(\.\d{3})+$/.test(s))return +s.replace(/\./g,'');const x=parseFloat(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(x)?x:0};
 const show=(v,d)=>v==null||!isFinite(v)?'':Number((+v).toFixed(d)).toLocaleString('pt-BR',{maximumFractionDigits:d,useGrouping:false});
 const NN={N:'N',P2O5:'P₂O₅',K2O:'K₂O',CaO:'CaO',MgO:'MgO',S:'S'};
+/* Marca: troque aqui o nome (e, se quiser, o endereço de um logo) e a cor em --marca no estilo. Vazio = sem marca. */
+const MARCA={nome:'',logo:''};
+if(MARCA.nome){$('marcaNome').hidden=false;$('marcaNome').textContent=MARCA.nome+' · ';document.title=MARCA.nome+' · Calculadora de fertirrigação'}
+if(MARCA.logo)document.querySelectorAll('.marca').forEach(m=>{m.innerHTML='';const i=new Image();i.src=MARCA.logo;i.alt='';m.appendChild(i)});
 const KEY='ferticalc.v2';
 const padrao=()=>({setor:{id:'',nome:'Setor 1',plantas:450,emp:1,qem:100,ceAgua:0.5,T:150,press:25,av:25,cap:5000,arranjo:'tri',e1:7.5,e2:7.5,cultura:'coqueiro',lim:2.8},
  modo:'dose',ferts:[novaLinha('ureia',24.4,0),novaLinha('kcl',27.4,0)],ceAlvo:1.8,fertCe:'kcl',V:1500,q:1000});
@@ -431,7 +506,7 @@ $('ferts').addEventListener('click',e=>{if(e.target.dataset.del===undefined)retu
 function calc(){
  R=calcular(S);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  const st=S.setor,tri=st.arranjo==='tri';
- $('e2F').hidden=tri;$('e1L').textContent=tri?'Distância entre plantas (m)':'Distância entre plantas na linha (m)';
+ $('e2F').hidden=tri;$('e1L').textContent=tri?'Distância entre plantas':'Distância entre plantas na linha';
  const cu=CULT.find(c=>c.id===st.cultura);
  $('limNota').textContent=cu&&cu.livro?`Limite de ${cu.nome.toLowerCase()}: CE umbral da água no Cuadro 5.5 (Vidal, p. 113). Pode ajustar.`:(st.cultura==='coqueiro'?'O coqueiro não está no livro. O 2,8 dS/m é o valor usado no protótipo, sem fonte no livro; ajuste se tiver outra referência.':'Informe o limite de CE que você adota para esta cultura.');
  $('pDose').hidden=S.modo==='ce';$('pCe').hidden=S.modo!=='ce';
@@ -476,7 +551,8 @@ function grafico(){
  const tMax=Math.max(st.T||0,R.tInj,30),tMin=Math.max(5,Math.round(tMax/30));
  const base={setor:st,modo:'dose',ferts:R.efetivos.map(f=>Object.assign({},f)),V:R.V,q:R.q};
  const pts=[];for(let t=tMin;t<=tMax;t+=Math.max(1,(tMax-tMin)/40)){const s2=Object.assign({},base,{q:R.V/(t/60)});pts.push([t,calcular(s2).ceLinha])}
- const yMax=Math.max(...pts.map(p=>p[1]),R.lim||0,R.ceLinha)*1.1,x=t=>pl+(W-pl-pr)*(t-0)/tMax,y=v=>pt+(H-pt-pb)*(1-v/yMax);
+ const teto=Math.max((R.lim||0)*1.8,R.ceLinha*1.8,(st.ceAgua||0)+0.5);pts.forEach(p=>{if(!(p[1]<=teto))p[1]=teto});
+ const yMax=Math.min(Math.max(...pts.map(p=>p[1]),R.lim||0,R.ceLinha),teto)*1.1,x=t=>pl+(W-pl-pr)*(t-0)/tMax,y=v=>pt+(H-pt-pb)*(1-v/yMax);
  let g='';const a1=Math.max(st.av||0,0),a2=R.janela;
  if(a2>a1)g+=`<rect x="${x(a1)}" y="${pt}" width="${x(a2)-x(a1)}" height="${H-pt-pb}" fill="var(--em-bg)"/>`;
  for(let i=0;i<=4;i++){const v=yMax*i/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-5}" y="${y(v)+4}" text-anchor="end">${fmt(v,1)}</text>`}
@@ -493,26 +569,31 @@ new ResizeObserver(()=>R&&grafico()).observe($('graf'));
 /* ordem de serviço */
 const hoje=()=>{const d=new Date();return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
 function cultNome(){const c=CULT.find(x=>x.id===S.setor.cultura);return c?c.nome:''}
+function osNum(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())}
 function os(){
- const st=S.setor;
- $('osCab').textContent=`Cultura: ${cultNome()} · Setor: ${st.nome||'-'} (${fmt(st.plantas,0)} plantas${R.area?', '+fmt(R.area,2)+' ha':''}) · ${fmt(R.Qs,0)} L/h · Data: ${new Date().toLocaleDateString('pt-BR')}`;
- $('osSteps').innerHTML=[['1. Pressurização (só água)',fmt(st.press,0)+' min',''],['2. Injeção da calda',fmt(R.tInj,0)+' min a '+fmt(R.q,0)+' L/h'+(R.doisTanques?' (tanque A, depois B)':''),'inj'],['3. Lavagem da rede (só água)',fmt(Math.max(0,R.lav),0)+' min'+(R.lav<R.lavMin?' (abaixo do mínimo de '+fmt(R.lavMin,0)+')':''),'']].map(([a,b,c])=>`<div class="step ${c}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+ const st=S.setor,lcu=CULT.find(c=>c.id===st.cultura),limRef=lcu&&lcu.livro?'Vidal, Cuadro 5.5':'sem fonte no livro';
+ $('osNum').textContent=osNum();$('osData').textContent=new Date().toLocaleDateString('pt-BR');
+ $('osEmp').textContent=MARCA.nome?MARCA.nome+' · aplicação de adubo pela rede de irrigação':'Aplicação de adubo pela rede de irrigação';
+ $('osCab').innerHTML=[['Cultura',cultNome()||'–'],['Setor',st.nome||'–'],['Plantas',fmt(st.plantas,0)],['Área',R.area?fmt(R.area,2)+' ha':'–'],['Vazão do setor',fmt(R.Qs,0)+' L/h'],['CE da água',fmt(st.ceAgua,2)+' dS/m'],['Volume de calda',fmt(R.V,0)+' L'],['Taxa de injeção',fmt(R.q,0)+' L/h'],['Limite de CE',R.lim!=null?fmt(R.lim,1)+' dS/m':'–']].map(([l,v])=>`<div><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('');
+ const p=+st.press||0,ti=isFinite(R.tInj)?R.tInj:0,lv=Math.max(0,isFinite(R.lav)?R.lav:0),mm=m=>fmt(m,0)+' min';
+ const linhas=[['1','Pressurização (só água)',0,p,''],['2','Injeção da calda'+(R.doisTanques?' (tanque A, depois B)':''),p,p+ti,'a '+fmt(R.q,0)+' L/h'],['3','Lavagem da rede (só água)',p+ti,p+ti+lv,R.lav<R.lavMin?'abaixo do mínimo de '+fmt(R.lavMin,0)+' min':'mínimo '+fmt(R.lavMin,0)+' min']];
+ $('osSteps').innerHTML='<tr><th>Etapa</th><th class="n">Início</th><th class="n">Fim</th><th class="n">Duração</th><th>Observação</th></tr>'+linhas.map(([n,e,a,b,o])=>`<tr class="${n==='2'?'inj':''}"><td>${n}. ${esc(e)}</td><td class="n">${mm(a)}</td><td class="n">${mm(b)}</td><td class="n"><b>${mm(b-a)}</b></td><td>${esc(o)}</td></tr>`).join('');
  $('osTq').textContent=`Preparo da calda no tanque (${fmt(R.V,0)} L)`;
- $('osTab').innerHTML=`<tr><th>Fertilizante</th>${R.doisTanques?'<th>Tanque</th>':''}<th class="n">Quantidade</th><th class="n">Máx. por 1.000 L</th></tr>`+R.efetivos.map(f=>`<tr><td>${esc(nomeRow(f))}</td>${R.doisTanques?`<td>${f._t} (${fmt(R.tanques.find(t=>t.k===f._t).V,0)} L)</td>`:''}<td class="n">${fmt(f.kg,2)} kg</td><td class="n">${f.max?fmt(f.max,0)+' kg':'–'}</td></tr>`).join('');
- const lcu=CULT.find(c=>c.id===st.cultura),limRef=lcu&&lcu.livro?'Vidal, Cuadro 5.5':'não vem do livro';
- $('osCe').innerHTML=`CE prevista na saída: <b>${esc(fmt(R.ceLinha,2))} dS/m</b> (Vidal, Cuadro 4.6)${R.lim!=null?`; limite adotado: ${esc(fmt(R.lim,1))} dS/m (${limRef})`:''}. Volume mínimo de calda: ${esc(fmt(R.vSug,0))} L (Vidal, p. 174). Cloreto na linha: ${esc(fmt(R.clLinha,0))} mg/L (limite de 140, Vidal, p. 114). Nutrientes: N ${esc(fmt(R.ap.N,1))} kg, P₂O₅ ${esc(fmt(R.ap.P2O5,1))} kg, K₂O ${esc(fmt(R.ap.K2O,1))} kg, Ca ${esc(fmt(R.ap.Ca,1))} kg.`;
+ $('osTab').innerHTML=`<tr><th>Fertilizante</th>${R.doisTanques?'<th>Tanque</th>':''}<th class="n">Quantidade</th><th class="n">Máx. por 1.000 L</th></tr>`+R.efetivos.map(f=>`<tr><td>${esc(nomeRow(f))}</td>${R.doisTanques?`<td>${f._t} (${fmt(R.tanques.find(t=>t.k===f._t).V,0)} L)</td>`:''}<td class="n"><b>${fmt(f.kg,2)} kg</b></td><td class="n">${f.max?fmt(f.max,0)+' kg':'–'}</td></tr>`).join('');
+ $('osCe').innerHTML=`CE prevista na saída: <b>${esc(fmt(R.ceLinha,2))} dS/m</b> (estimativa pelo Cuadro 4.6)${R.lim!=null?`; limite adotado: ${esc(fmt(R.lim,1))} dS/m (${limRef})`:''}. Volume mínimo de calda: ${esc(fmt(R.vSug,0))} L (Vidal, p. 174). Cloreto na linha: ${esc(fmt(R.clLinha,0))} mg/L (referência de 140 mg/L, Vidal, p. 114). Nutrientes: N ${esc(fmt(R.ap.N,1))} kg, P₂O₅ ${esc(fmt(R.ap.P2O5,1))} kg, K₂O ${esc(fmt(R.ap.K2O,1))} kg, Ca ${esc(fmt(R.ap.Ca,1))} kg.`;
  const crit=R.al.filter(a=>a.nv==='e'||a.nv==='a');
- $('osConf').innerHTML=crit.length?'<b>Conferir antes de aplicar:</b><ul style="margin:4px 0 0;padding-left:20px">'+crit.map(a=>`<li>${esc(a.t)}</li>`).join('')+'</ul>':'';
+ $('osConf').className=crit.length?'osconf':'';
+ $('osConf').innerHTML=crit.length?'<b>Conferir antes de aplicar</b><ul>'+crit.map(a=>`<li>${esc(a.t)}</li>`).join('')+'</ul>':'';
 }
 function osTexto(){
- const st=S.setor,L=['ORDEM DE SERVIÇO · FERTIRRIGAÇÃO',`Cultura: ${cultNome()} | Setor: ${st.nome||'-'} (${fmt(st.plantas,0)} plantas) | Data: ${hoje()}`,'',
+ const st=S.setor,L=['ORDEM DE SERVIÇO DE FERTIRRIGAÇÃO Nº '+osNum()+(MARCA.nome?' | '+MARCA.nome:''),`Cultura: ${cultNome()} | Setor: ${st.nome||'-'} (${fmt(st.plantas,0)} plantas) | Data: ${hoje()}`,'',
  `1. Pressurização (só água): ${fmt(st.press,0)} min`,`2. Injeção da calda: ${fmt(R.tInj,0)} min a ${fmt(R.q,0)} L/h${R.doisTanques?' (tanque A, depois B)':''}`,`3. Lavagem da rede (só água): ${fmt(Math.max(0,R.lav),0)} min`,'',`PREPARO DA CALDA (${fmt(R.V,0)} L)`];
  R.efetivos.forEach(f=>L.push(`- ${nomeRow(f)}: ${fmt(f.kg,2)} kg${R.doisTanques?' (tanque '+f._t+')':''}`));
  const lcu=CULT.find(c=>c.id===st.cultura);
  L.push('',`CE prevista na saída: ${fmt(R.ceLinha,2)} dS/m (Vidal, Cuadro 4.6)${R.lim!=null?'; limite '+fmt(R.lim,1)+' ('+(lcu&&lcu.livro?'Vidal, Cuadro 5.5':'não vem do livro')+')':''}`,`Volume mínimo de calda: ${fmt(R.vSug,0)} L (Vidal, p. 174) | Cloreto na linha: ${fmt(R.clLinha,0)} mg/L (limite 140, Vidal, p. 114)`,`Nutrientes: N ${fmt(R.ap.N,1)} kg | P2O5 ${fmt(R.ap.P2O5,1)} kg | K2O ${fmt(R.ap.K2O,1)} kg | Ca ${fmt(R.ap.Ca,1)} kg`,'',
  'Encher o tanque até a metade, dissolver os adubos sob agitação e completar até o volume final. Manter a agitação durante a aplicação.');
  const crit=R.al.filter(a=>a.nv==='e'||a.nv==='a');if(crit.length){L.push('','CONFERIR ANTES DE APLICAR');crit.forEach(a=>L.push('- '+a.t))}
- L.push('','Referência das contas: Vidal P., I. Fertirrigación: desde la teoría a la práctica. Universidad de Concepción, Chile, 2019.','Conferido por: __________  Executado por: __________');return L;
+ L.push('','Referência das contas: Vidal P., I. Fertirrigación: desde la teoría a la práctica. Universidad de Concepción, Chile, 2019.','Responsável técnico: __________  Operador: __________');return L;
 }
 const msg=(id,t)=>{$(id).textContent=t};
 async function copiar(t,id,ok){try{await navigator.clipboard.writeText(t);msg(id,ok)}catch(e){msg(id,'Não consegui copiar daqui.')}}

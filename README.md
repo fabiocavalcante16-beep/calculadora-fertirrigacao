@@ -10,13 +10,16 @@ As contas seguem o livro:
 
 | O que o app calcula | Onde está no livro |
 |---|---|
-| CE de cada adubo na linha | Cuadro 4.6, p. 79 |
+| CE de cada adubo na linha (estimativa; medir é o mais preciso) | Cuadro 4.6, p. 78 e 79 |
+| Garantias dos adubos (ureia 46% N, nitrato de potássio 13,5-46, KCl 60% K₂O) | Cuadro 4.9, p. 85 |
 | Volume mínimo de calda (200 kg de sais por 1.000 L e máximo de cada adubo) | p. 174 e Cuadro 4.2 |
 | Compatibilidade e tanques A e B | p. 72 |
 | Cloreto (acima de 140 mg/L) | p. 114 |
 | Diluição usual de 1:200 a 1:500 | p. 174 |
 | Lavagem e tempo de avanço | p. 175 e 176, Cuadro 9.2 |
 | Limite de CE das culturas | Cuadro 5.5, p. 113 |
+
+Rótulos vendidos no Brasil podem trazer outros teores (por exemplo, ureia 45% e nitrato de potássio 13-44). As garantias podem ser ajustadas no app, em "Garantias e limites".
 
 O coqueiro não está no livro. O limite de 2,8 dS/m é o valor do protótipo original e pode ser mudado no app.
 
@@ -27,6 +30,13 @@ O coqueiro não está no livro. O limite de 2,8 dS/m é o valor do protótipo or
 **No computador, sem instalar nada:** baixe o arquivo `index.html` e abra no Chrome, Edge ou Firefox. Funciona sem internet.
 
 **Como app no celular ou no computador:** abra o link do GitHub Pages deste repositório e use "Adicionar à tela inicial" (celular) ou "Instalar app" (computador). Depois da primeira abertura, funciona sem internet.
+
+## Trocar a marca
+
+O visual é neutro, sem nome de empresa. Para pôr uma marca, edite o `index.html`:
+
+- Nome e logo: na linha `const MARCA={nome:'',logo:''};`, preencha o nome e, se quiser, o caminho de um arquivo de logo (por exemplo `logo.png`, na mesma pasta).
+- Cor: troque o valor de `--marca` no começo do estilo (hoje `#1d4f5c`).
 
 ## Onde ficam os dados
 

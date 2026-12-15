@@ -1,4 +1,4 @@
-const C='ferticalc-v5';const F=['./','./index.html','./manifest.webmanifest','./icone.svg','./icone-192.png','./icone-512.png','./apple-touch-icon.png'];
+const C='ferticalc-v6';const F=['./','./index.html','./manifest.webmanifest','./icone.svg','./icone-192.png','./icone-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 /* página: tenta a rede primeiro (pega atualizações) e usa a cópia guardada quando está sem internet */
